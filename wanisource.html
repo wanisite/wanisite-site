@@ -1572,6 +1572,7 @@ button.ws-tile-art{cursor:pointer}
 .ws-tile-actions a,.ws-tile-actions .sc-product-quote{display:inline-flex;flex:1 1 auto;align-items:center;justify-content:center;gap:7px;min-height:44px;width:auto;box-sizing:border-box;padding:10px 12px;border-radius:9px;font:600 14px/1.25 var(--sans);text-decoration:none;text-align:center;cursor:pointer}
 .ws-tile-actions a{color:#214e5a;background:#fff;border:1px solid #c5d4d8}
 .ws-tile-actions a:hover{background:#eef5f5}
+.ws-tile-actions .sc-notify{flex-basis:100%;min-height:36px;padding:6px 10px;border:0;background:transparent;font-size:12px;color:var(--accent)}
 .ws-tile-actions .sc-product-quote{color:white;background:#173f48;border:1px solid #173f48}
 .ws-tile-actions .sc-product-quote:hover{background:#245761}
 .ws-tile :is(a,button):focus-visible{outline:3px solid #009e9a;outline-offset:-3px}
@@ -1684,15 +1685,21 @@ button.ws-tile-art{cursor:pointer}
 (() => {
   const API = location.hostname === 'localhost' ? 'http://localhost:3501' : 'https://wanisitedash.vercel.app';
   const TG = 'https://t.me/wanisitesourcing/41';
+  const tgValide = (v) => /^https:\/\/t\.me\/[a-zA-Z0-9_]+(?:\/\d+){0,2}$/.test(v || '');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const enc = encodeURIComponent;
-  fetch(API + '/api/public/catalogue').then((r) => r.json()).then((d) => {
-    const ps = (Array.isArray(d.produits) ? d.produits : []).filter((p) => p.marqueBlanche).slice(0, 6);
+  // Une seule lecture partagée avec le catalogue principal.
+  window.wanisourceCatalogue = fetch(API + '/api/public/catalogue', {cache:'no-store'}).then((r) => r.json());
+  window.wanisourceCatalogue.then((d) => {
+    const dest = Array.isArray(d.destinationsTelegram) && d.destinationsTelegram.find(x => x.cle === 'marque-blanche');
+    const url = dest && /^\w+$/.test(dest.groupe) && Number.isInteger(dest.sujet) && dest.sujet > 0 ? 'https://t.me/'+dest.groupe+'/'+dest.sujet : TG;
+    const l = document.getElementById('mbLien'); if (l) l.href = url;
+    const ps = (Array.isArray(d.produits) ? d.produits : []).filter((p) => p.marqueBlanche && !String(p.id).startsWith('dem-')).slice(0, 6);
     if (!ps.length) return;
     const box = document.getElementById('mbProduits');
-    box.innerHTML = ps.map((p) => `<article class="mb-produit">${p.nbPhotos ? `<img src="${API}/api/public/catalogue/photo/${enc(p.id)}/0?v=${enc(p.version)}" alt="${esc(p.nom)}" loading="lazy">` : '<span class="mb-sans-photo" aria-hidden="true"></span>'}<div class="mb-corps"><h3>${esc(p.nom)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ''}<div class="mb-actions"><button type="button" data-brand-pick="${esc(p.nom)}" data-brand-telegram="${TG}" data-brand-sector="">Demander un devis</button><a href="${TG}" target="_blank" rel="noopener">Voir sur Telegram</a></div></div></article>`).join('');
+    box.innerHTML = ps.map((p) => `<article class="mb-produit">${p.nbPhotos ? `<img src="${API}/api/public/catalogue/photo/${enc(p.id)}/0?v=${enc(p.version)}" alt="${esc(p.nom)}" loading="lazy">` : '<span class="mb-sans-photo" aria-hidden="true"></span>'}<div class="mb-corps"><h3>${esc(p.nom)}</h3>${p.description ? `<p>${esc(p.description)}</p>` : ''}<div class="mb-actions"><button type="button" data-brand-pick="${esc(p.nom)}" data-brand-telegram="${esc(tgValide(p.sujetTelegram)?p.sujetTelegram:url)}" data-brand-sector="">Demander un devis</button><a href="${esc(tgValide(p.sujetTelegram)?p.sujetTelegram:url)}" target="_blank" rel="noopener">Voir sur Telegram</a></div></div></article>`).join('');
     box.hidden = false;
-    const l = document.getElementById('mbLien'); if (l) l.firstChild.textContent = 'Tous les produits sur Telegram ';
+    if (l) l.firstChild.textContent = 'Tous les produits sur Telegram ';
   }).catch(() => {});
 })();
 </script>
@@ -1735,7 +1742,7 @@ button.ws-tile-art{cursor:pointer}
   const TG_GROUPES = { luxe: { nom: 'Wanisource Luxe & Prestige', url: 'https://t.me/wanisiteluxe' }, acc: { nom: 'Wanisource Accessoires', url: 'https://t.me/wanisitesourcing' }, beaute: { nom: 'Wanisource Beauté & Parfums', url: 'https://t.me/wanisitebeaute' }, moto: { nom: 'Wanisource Moto', url: 'https://t.me/wanisitemoto' } };
   // Catégorie du site → [groupe, numéro du sujet dans ce groupe] (null = la page du groupe)
   // Rayons d'une catégorie = les sujets de son groupe Telegram (même nom, même ordre).
-  // Vérifié sur Telegram le 2026-11-25 : les anciens sujets 2-7 du groupe Luxe n'existent plus, chaque secteur renvoie au groupe.
+  // Les correspondances des sujets sont fournies par le dashboard ci-dessous.
   const TG_RAYONS = {};
   const RAYON_TYPES = { 'Casquettes & bonnets': ['Casquettes', 'Bonnets'], 'Vêtements': ['Vêtements', 'Doudounes'], 'Baskets & chaussures': ['Chaussures', 'Baskets'], 'Sacs & maroquinerie': ['Sacs & bagages'], 'Montres & bijoux': ['Montres', 'Bijoux'], 'Lunettes & accessoires': ['Lunettes', 'Gants'] };
   const TG_CAT = { 'Articles de luxe': ['luxe', null], 'Mode': ['luxe', null], 'Whoop': ['acc', 2], 'Tech': ['acc', 29], 'Auto & moto': ['moto', null], 'Autre': ['acc', 11], 'Beauté & cosmétiques': ['beaute', null], 'Beauté': ['beaute', null], 'Parfums': ['beaute', null], 'Pros & restaurants': ['beaute', null] };
@@ -1761,7 +1768,7 @@ button.ws-tile-art{cursor:pointer}
   const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
   // Un seul prix affiché : « à partir de » au détail. Le prix de gros est donné sur WhatsApp (jamais publié).
   const prixHtml = (p) => (p.aPartirDe != null ? `<span class="cat-prix">à partir de <b>${eur(p.aPartirDe)}</b></span>` : '<span class="cat-prix">Prix sur devis</span>');
-  const devis = (p, mode, quantite, details) => wa(['Bonjour Wanisource, je souhaite un devis Sourcing Chine.', 'Produit : ' + p.nom, p.marque ? 'Marque : ' + p.marque : '', p.reference ? 'Référence : ' + p.reference : '', 'Catégorie : ' + sect(p), 'Demande : ' + (mode === 'gros' ? 'Achat en gros' : 'Demande détaillée'), 'Quantité : ' + (quantite || 'à préciser'), details ? 'Détails : ' + details : ''].filter(Boolean).join('\n'));
+  const devis = (p, mode, quantite, details) => wa(['Bonjour Wanisource, je souhaite un devis Sourcing Chine.', 'Produit : ' + p.nom, p.marque ? 'Marque : ' + p.marque : '', p.reference ? 'Référence : ' + p.reference : '', 'Catégorie : ' + sect(p), 'Demande : ' + (mode === 'gros' ? 'Achat en gros' : 'Demande détaillée'), 'Quantité : ' + (quantite || 'à préciser'), details ? 'Détails : ' + details : '', 'Telegram : '+lienFiche(p)].filter(Boolean).join('\n'));
   let tous = [], type = '', vente = '';
   // Ordre et rangement choisis dans le dashboard (Catalogue → Secteurs, types et marques).
   let ORDRE_TYPES = [], ORDRE_MARQUES = [], depuisDash = false;
@@ -1800,55 +1807,105 @@ button.ws-tile-art{cursor:pointer}
 
 
   // Regroupement des secteurs publiés par univers, sans produits fictifs.
+  const universCle = {Luxe:'luxe',Accessoires:'acc',Moto:'moto',Beauté:'beaute'};
   const groupeProduit = (p) => {
+    if (universCle[p.universTelegram]) return universCle[p.universTelegram];
+    const adresse = /^https:\/\/t\.me\/([a-zA-Z0-9_]+)(?:\/\d+){0,2}$/.exec(p.sujetTelegram || '');
+    if (adresse) {
+      const k = Object.keys(FLOW).find(k => FLOW[k].canal === adresse[1]);
+      if (k) return k;
+    }
     const marqueConnue = motCle(p.marque || '');
-    if (['fred','prada','lululemon','alo','on','cpcompany','stoneisland','hermes'].includes(marqueConnue)) return 'luxe';
+    if (['fred','prada','lululemon','alo','on','cpcompany','stoneisland','hermes','loropiana'].includes(marqueConnue)) return 'luxe';
     if (['arai','tmax','yamaha','bose'].includes(marqueConnue)) return 'moto';
     if (marqueConnue === 'kayali') return 'beaute';
     const s = (sect(p) + ' ' + (p.type || '')).toLowerCase();
-    if (/moto|casque|visière|intercom|crash bar|tmax/.test(s)) return 'moto';
+    if (/moto|visière|intercom|crash bar|tmax/.test(s) || /casques?/.test(s) && /arai|moto/.test(s+' '+marqueConnue)) return 'moto';
     if (/luxe|mode|vêtement|bijou|montre|sac|chaussure|basket/.test(s)) return 'luxe';
     if (/beauté|cosmétique|parfum|soin|maquillage/.test(s)) return 'beaute';
     return 'acc';
   };
 
+  // Identité visuelle du site ; les sujets, eux, viennent de la source utilisée par le bot.
   const FLOW = {
-    luxe: {nom:'Luxe & Prestige', canal:'wanisiteluxe', image:'secteur-mode-v2-fixe.webp', marques:[
-      {id:'fred',nom:'Fred',logo:'fred.webp',sujets:[['Bracelets Fred',20]]},
-      {id:'prada',nom:'Prada',logo:'prada.png',sujets:[['Prada',4]]},
-      {id:'lululemon',nom:'Lululemon',logo:'lululemon.svg',sujets:[['Lululemon',24]]},
-      {id:'alo',nom:'Alo',logo:'alo.svg',sujets:[['Alo',23]]},
-      {id:'on',nom:'On',logo:'on.svg',sujets:[['On',22]]},
-      {id:'cpcompany',nom:'C.P. Company',logo:'cpcompany.svg',sujets:[['C.P. Company & Stone Island',16]]},
-      {id:'stoneisland',nom:'Stone Island',logo:'stoneisland.svg',sujets:[['C.P. Company & Stone Island',16]]},
-      {id:'collections',nom:'Autres collections',sujets:[['Running',10]]}
+    luxe: {nom:'Luxe & Prestige', canal:'wanisiteluxe', image:'secteur-mode-v2-fixe.webp', collection:'Autres collections', marques:[
+      {id:'fred',nom:'Fred',logo:'fred.webp',cles:['luxe-fred']},
+      {id:'prada',nom:'Prada',logo:'prada.png',cles:['luxe-prada']},
+      {id:'lululemon',nom:'Lululemon',logo:'lululemon.svg',cles:['luxe-lululemon']},
+      {id:'alo',nom:'Alo',logo:'alo.svg',cles:['luxe-alo']},
+      {id:'on',nom:'On',logo:'on.svg',cles:['luxe-on']},
+      {id:'cpcompany',nom:'C.P. Company',logo:'cpcompany.svg',cles:['luxe-cp-stone']},
+      {id:'stoneisland',nom:'Stone Island',logo:'stoneisland.svg',cles:['luxe-cp-stone']}
     ]},
-    acc: {nom:'Accessoires',canal:'wanisitesourcing',image:'secteur-tech-v2-fixe.webp',marques:[
-      {id:'whoop',nom:'Whoop',logo:'whoop.svg',sujets:[['Bracelets connectés Whoop',2]]},
-      {id:'lego',nom:'Lego',logo:'lego.svg',sujets:[['Lego',33]]},
-      {id:'collections',nom:'Autres accessoires',sujets:[['Volant Auto',10],['Électronique',29],['Canapés & maison',31],['Autre',11]]}
+    acc: {nom:'Accessoires',canal:'wanisitesourcing',image:'secteur-tech-v2-fixe.webp',collection:'Autres accessoires',marques:[
+      {id:'whoop',nom:'Whoop',logo:'whoop.svg',cles:['acc-whoop']},
+      {id:'lego',nom:'Lego',logo:'lego.svg',cles:['acc-lego']}
     ]},
-    moto: {nom:'Moto',canal:'wanisitemoto',image:'secteur-auto-v2-fixe.webp',marques:[
-      {id:'arai',nom:'Arai',logo:'arai.png',image:'moto-casque-reference.webp',sujets:[['Casques Arai',3]]},
-      {id:'tmax',nom:'TMAX',logo:'tmax.png?v=2',image:'moto-dosseret.svg',sujets:[['Dosserets TMAX',15]]},
-      {id:'bose',nom:'Bose',logo:'bose.svg',image:'moto-intercom-reference.webp',sujets:[['Intercoms',7]]},
-      {id:'collections',nom:'Équipements moto',sujets:[['Visières',9],['Kits LED & feux',11],['Crash bars',13]]}
+    moto: {nom:'Moto',canal:'wanisitemoto',image:'secteur-auto-v2-fixe.webp',collection:'Équipements moto',marques:[
+      {id:'arai',nom:'Arai',logo:'arai.png',image:'moto-casque-reference.webp',cles:['moto-arai']},
+      {id:'tmax',nom:'TMAX',logo:'tmax.png?v=2',image:'moto-dosseret.svg',cles:['moto-dosserets']},
+      {id:'bose',nom:'Bose',logo:'bose.svg',image:'moto-intercom-reference.webp',cles:['moto-intercoms']}
     ]},
-    beaute: {nom:'Beauté',canal:'wanisitebeaute',image:'secteur-beaute-v2-fixe.webp',marques:[
-      {id:'kayali',nom:'Kayali',logo:'kayali.png',sujets:[['Kayali',13]]}
+    beaute: {nom:'Beauté',canal:'wanisitebeaute',image:'secteur-beaute-v2-fixe.webp',collection:'Autres produits beauté',marques:[
+      {id:'kayali',nom:'Kayali',logo:'kayali.png',cles:['beaute-kayali']}
     ]}
   };
+  // Repli si le dashboard est indisponible : copie de son référentiel au 14/12/2026.
+  const DESTINATIONS_REPLI = [{"cle":"luxe-fred","univers":"Luxe","nom":"Bracelets Fred","groupe":"wanisiteluxe","sujet":20,"marque":"Fred"},{"cle":"luxe-prada","univers":"Luxe","nom":"Prada","groupe":"wanisiteluxe","sujet":4,"marque":"Prada"},{"cle":"luxe-lululemon","univers":"Luxe","nom":"Lululemon","groupe":"wanisiteluxe","sujet":24,"marque":"Lululemon"},{"cle":"luxe-alo","univers":"Luxe","nom":"Alo","groupe":"wanisiteluxe","sujet":23,"marque":"Alo"},{"cle":"luxe-on","univers":"Luxe","nom":"On","groupe":"wanisiteluxe","sujet":22,"marque":"On"},{"cle":"luxe-cp-stone","univers":"Luxe","nom":"C.P. Company & Stone Island","groupe":"wanisiteluxe","sujet":16,"marque":null},{"cle":"luxe-casquettes","univers":"Luxe","nom":"Casquettes & bonnets","groupe":"wanisiteluxe","sujet":2,"marque":null},{"cle":"luxe-vetements","univers":"Luxe","nom":"Vêtements","groupe":"wanisiteluxe","sujet":3,"marque":null},{"cle":"luxe-sacs","univers":"Luxe","nom":"Sacs & maroquinerie","groupe":"wanisiteluxe","sujet":5,"marque":null},{"cle":"luxe-bijoux","univers":"Luxe","nom":"Montres & bijoux","groupe":"wanisiteluxe","sujet":6,"marque":null},{"cle":"luxe-lunettes","univers":"Luxe","nom":"Lunettes & accessoires","groupe":"wanisiteluxe","sujet":7,"marque":null},{"cle":"luxe-running","univers":"Luxe","nom":"Running","groupe":"wanisiteluxe","sujet":10,"marque":null},{"cle":"luxe-doudounes","univers":"Luxe","nom":"Doudounes","groupe":"wanisiteluxe","sujet":12,"marque":null},{"cle":"luxe-maillots","univers":"Luxe","nom":"Maillots de foot","groupe":"wanisiteluxe","sujet":14,"marque":null},{"cle":"acc-whoop","univers":"Accessoires","nom":"Bracelets connectés Whoop","groupe":"wanisitesourcing","sujet":2,"marque":"Whoop"},{"cle":"acc-lego","univers":"Accessoires","nom":"Lego","groupe":"wanisitesourcing","sujet":33,"marque":"Lego"},{"cle":"moto-arai","univers":"Moto","nom":"Casques Arai","groupe":"wanisitemoto","sujet":3,"marque":"Arai"},{"cle":"beaute-kayali","univers":"Beauté","nom":"Kayali","groupe":"wanisitebeaute","sujet":13,"marque":"Kayali"},{"cle":"acc-electronique","univers":"Accessoires","nom":"Électronique","groupe":"wanisitesourcing","sujet":29,"marque":null},{"cle":"acc-maison","univers":"Accessoires","nom":"Canapés & maison","groupe":"wanisitesourcing","sujet":31,"marque":null},{"cle":"acc-auto","univers":"Accessoires","nom":"Volant Auto","groupe":"wanisitesourcing","sujet":10,"marque":null},{"cle":"acc-autre","univers":"Accessoires","nom":"Autre","groupe":"wanisitesourcing","sujet":11,"marque":null},{"cle":"moto-intercoms","univers":"Moto","nom":"Intercoms","groupe":"wanisitemoto","sujet":7,"marque":null},{"cle":"moto-visieres","univers":"Moto","nom":"Visières","groupe":"wanisitemoto","sujet":9,"marque":null},{"cle":"moto-led","univers":"Moto","nom":"Kits LED & feux","groupe":"wanisitemoto","sujet":11,"marque":null},{"cle":"moto-crashbars","univers":"Moto","nom":"Crash bars","groupe":"wanisitemoto","sujet":13,"marque":null},{"cle":"moto-dosserets","univers":"Moto","nom":"Dosserets TMAX","groupe":"wanisitemoto","sujet":15,"marque":"TMAX"},{"cle":"marque-blanche","univers":"Sur mesure","nom":"Marque blanche","groupe":"wanisitesourcing","sujet":41,"marque":null}];
+  let destinations = [], catalogueErreur = false;
+  const valideDestination = d => d && typeof d.cle === 'string' && typeof d.nom === 'string' &&
+    typeof d.groupe === 'string' && /^[a-zA-Z0-9_]+$/.test(d.groupe) && Number.isInteger(d.sujet) && d.sujet > 0;
+  const urlSujet = d => 'https://t.me/'+d.groupe+'/'+d.sujet;
+  const sujetDe = p => destinations.find(d => d.cle === p.destinationTelegram || urlSujet(d) === p.sujetTelegram);
+  const destinationPourUrl = url => destinations.find(d => urlSujet(d) === url);
+  const estSujet = url => /^https:\/\/t\.me\/[a-zA-Z0-9_]+\/\d+(?:\/\d+)?$/.test(url || '');
+  function appliquerDestinations(liste) {
+    destinations = liste.filter(valideDestination);
+    for (const [k, config] of Object.entries(FLOW)) {
+      const ds = destinations.filter(d => universCle[d.univers] === k);
+      if (ds.length) config.canal = ds[0].groupe;
+      // On conserve les visuels connus, mais on ne conserve aucun ancien numéro de sujet.
+      config.marques = config.marques.filter(m => m.cles);
+      for (const m of config.marques) {
+        m.sujets = ds.filter(d => m.cles.includes(d.cle) || (d.marque && motCle(d.marque) === m.id)).map(d => [d.nom,d.sujet]);
+      }
+      for (const d of ds.filter(x => x.marque)) {
+        if (!config.marques.some(m => m.id === motCle(d.marque))) {
+          config.marques.push({id:motCle(d.marque),nom:d.marque,cles:[d.cle],sujets:[[d.nom,d.sujet]]});
+        }
+      }
+      const generiques = ds.filter(d => !d.marque && (d.cle !== 'luxe-cp-stone'));
+      // Les sujets de type restent consultables même s'ils ne portent pas un nom de marque.
+      config.marques.push({id:'collections',nom:config.collection,sujets:generiques.map(d => [d.nom,d.sujet])});
+    }
+  }
+  appliquerDestinations(DESTINATIONS_REPLI);
   const lienMarque = (k,id) => '#produits/groupe/' + enc(k) + (id ? '/' + enc(id) : '');
-  const imageMarque = (m,extra='') => m.logo ? '<img class="sc-brand-logo logo-' + esc(m.id) + ' ' + extra + '" src="/assets/brands/' + esc(m.logo) + '" alt="" decoding="async">' : '';
+  const imageMarque = (m,extra='') => (m.logo || m.logoUrl) ? '<img class="sc-brand-logo logo-' + esc(m.id) + ' ' + extra + '" src="' + esc(m.logoUrl || '/assets/brands/'+m.logo) + '" alt="" decoding="async">' : '';
   const boutonDevisProduit = (data) => '<button type="button" class="sc-product-quote" data-product-quote="' + esc(JSON.stringify(data)) + '">Devis WhatsApp</button>';
   const suivre = (url,nom) => '<a class="sc-notify" href="' + url + '" target="_blank" rel="noopener" aria-label="Être notifié sur Telegram : ' + esc(nom) + '" title="Ouvrir Telegram puis activer les notifications du sujet ou du canal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>Être notifié</a>';
+  function marqueIdProduit(p) {
+    if (p.marque) return motCle(p.marque);
+    const d = sujetDe(p);
+    return d?.marque ? motCle(d.marque) : 'collections';
+  }
   function marquesDuGroupe(k) {
-    const base=FLOW[k].marques.slice();
-    tous.filter(p=>groupeProduit(p)===k && p.marque).forEach(p=>{
-      const id=motCle(p.marque);
-      if (!base.some(m=>m.id===id || motCle(m.nom)===id)) base.push({id,nom:p.marque,sujets:[]});
+    const base=FLOW[k].marques.map(m=>({...m,sujets:m.sujets.slice()}));
+    tous.filter(p=>groupeProduit(p)===k).forEach(p=>{
+      const id=marqueIdProduit(p);
+      let m=base.find(m=>m.id===id || motCle(m.nom)===id);
+      if (!m && p.marque) {
+        m={id,nom:p.marque,sujets:[]};
+        if(id==='hermes') m.logo='hermes.svg';
+        base.push(m);
+      }
+      if (!m) return;
+      if (p.logo && !m.logo) m.logoUrl=photo(p,'logo');
+      const d=sujetDe(p);
+      if (d && d.groupe===FLOW[k].canal && !m.sujets.some(s=>s[1]===d.sujet)) m.sujets.push([d.nom,d.sujet]);
     });
-    return base;
+    // Une marque sans sujet ni produit n'est pas présentée comme un catalogue actif.
+    return base.filter(m=>m.sujets.length || tous.some(p=>groupeProduit(p)===k && marqueIdProduit(p)===m.id));
   }
   // Produits déjà en stock en France : case « En stock en France » cochée dans le dashboard.
   function dispoFrance() {
@@ -1865,22 +1922,29 @@ button.ws-tile-art{cursor:pointer}
 
   function identiteProduit(p) {
     const config = FLOW[groupeProduit(p)];
-    const marque = config.marques.find(m => m.id === motCle(p.marque || ''));
+    const marque = marquesDuGroupe(groupeProduit(p)).find(m => m.id === marqueIdProduit(p));
     if (p.logo) return '<img class="ws-embleme" alt="" src="'+API+'/api/public/catalogue/photo/'+enc(p.id)+'/logo?v='+enc(p.version)+'">';
-    if (marque && marque.logo) return '<img class="ws-embleme" alt="" src="/assets/brands/'+esc(marque.logo)+'">';
+    if (marque && (marque.logo || marque.logoUrl)) return '<img class="ws-embleme" alt="" src="'+esc(marque.logoUrl || '/assets/brands/'+marque.logo)+'">';
     return '<span class="ws-signature">'+esc(p.marque || config.nom)+'</span>';
   }
   function lienProduit(p, repli) {
+    const d=sujetDe(p);
+    if(d) return urlSujet(d);
     return /^https:\/\/t\.me\/[a-zA-Z0-9_]+(?:\/\d+){0,2}$/.test(p.sujetTelegram || '') ? p.sujetTelegram : repli;
+  }
+  function lienFiche(p) {
+    const k=groupeProduit(p), config=FLOW[k];
+    const m=marquesDuGroupe(k).find(m=>m.id===marqueIdProduit(p));
+    const sujetUnique=m && m.sujets.length===1 && m.id!=='collections' ? '/'+m.sujets[0][1] : '';
+    return lienProduit(p,'https://t.me/'+config.canal+sujetUnique);
   }
   function ficheCatalogue(p, config, repli) {
     const resume = [p.marque || config.nom, p.reference, p.vente === 'Détail et gros' ? 'Détail · gros' : p.vente].filter(Boolean).map(esc).join(' · ');
     const k = groupeProduit(p);
-    const marque = config.marques.find(m => m.id === motCle(p.marque || ''));
-    const sujetMarque = marque?.sujets.length === 1 ? '/'+marque.sujets[0][1] : '';
-    const sujet = lienProduit(p, repli || 'https://t.me/'+config.canal+sujetMarque);
+    const marque = marquesDuGroupe(k).find(m => m.id === marqueIdProduit(p));
+    const sujet = repli ? lienProduit(p,repli) : lienFiche(p);
     const image = p.nbPhotos ? photo(p,0) : '/assets/sourcing/'+(marque?.image || config.image);
-    const logo = p.logo ? photo(p,'logo') : marque?.logo ? '/assets/brands/'+marque.logo : '';
+    const logo = p.logo ? photo(p,'logo') : (marque?.logoUrl || (marque?.logo ? '/assets/brands/'+marque.logo : ''));
     return vignette(k, image, !!p.nbPhotos, logo, `<button type="button" data-id="${esc(p.id)}" aria-label="${esc(p.nom)}, ouvrir la fiche">${esc(p.nom)}</button>`,
       `<small>${resume}</small>`, (p.description ? '<p>'+esc(p.description)+'</p>' : '')+
       '<div class="ws-cost">'+prixHtml(p)+(p.dispo?'<span class="cat-dispo'+(p.dispo==='Sur commande'?' cmd':'')+'">'+esc(p.dispo)+'</span>':'')+'</div>',
@@ -1892,7 +1956,7 @@ button.ws-tile-art{cursor:pointer}
     const art = devis.id ? `<button type="button" class="ws-tile-art${photoProduit?' ws-photo':''}" data-id="${esc(devis.id)}" aria-label="Ouvrir la fiche ${esc(devis.nom)}">${visual}</button>` : `<a class="ws-tile-art" href="${esc(sujet)}" target="_blank" rel="noopener" aria-label="Voir les photos de ${esc(devis.nom)} sur Telegram">${visual}</a>`;
     return `<article class="ws-tile" data-univers="${esc(k)}">${art}
       <div class="ws-copy">${marque || '<small>'+esc(devis.categorie)+'</small>'}<h3>${titre}</h3>${infos}
-        <div class="ws-tile-actions">${boutonDevisProduit(devis)}<a href="${esc(sujet)}" target="_blank" rel="noopener">${devis.id?'Voir sur Telegram':'Photos sur Telegram'} <span aria-hidden="true">↗</span></a></div>
+        <div class="ws-tile-actions">${boutonDevisProduit(devis)}<a href="${esc(sujet)}" target="_blank" rel="noopener">${estSujet(sujet)?'Voir le sujet Telegram':'Voir le groupe Telegram'} <span aria-hidden="true">↗</span></a>${suivre(sujet,devis.nom)}</div>
       </div></article>`;
   }
   function catalogueGroupe(k, marqueId) {
@@ -1907,36 +1971,29 @@ button.ws-tile-art{cursor:pointer}
       fil([['Catégories','#univers'],[config.nom]]);
       $('catList').innerHTML='<div class="sc-level-head"><h2>'+esc(config.nom)+'</h2>'+suivre(groupeUrl,config.nom)+'</div>'+
         '<div class="sc-tg-topics sc-universe-'+k+' sc-brand-list">'+marques.map(m=>
-          '<a class="sc-tg-topic sc-brand-'+esc(m.id)+(m.logo?' has-logo':'')+'" href="'+lienMarque(k,m.id)+'" aria-label="Voir les produits '+esc(m.nom)+'">'+
-          (m.logo?'<span class="sc-topic-art" aria-hidden="true">'+imageMarque(m)+'</span>':'')+
+          '<a class="sc-tg-topic sc-brand-'+esc(m.id)+((m.logo||m.logoUrl)?' has-logo':'')+'" href="'+lienMarque(k,m.id)+'" aria-label="Voir les produits '+esc(m.nom)+'">'+
+          ((m.logo||m.logoUrl)?'<span class="sc-topic-art" aria-hidden="true">'+imageMarque(m)+'</span>':'')+
           '<b>'+esc(m.nom)+'</b><span class="sc-topic-open" aria-hidden="true">↗</span></a>').join('')+'</div>';
-      // Produits ajoutés depuis le dashboard sans marque : affichés ici, avec leur sujet Telegram.
-      const SUJET_TYPE={acc:{'Électronique':29,'Canapés':31,'Accessoires':10,'Autres':11},moto:{'Intercoms':7,'Visières':9,'Kits LED & feux':11,'Crash bars':13,'Dosserets TMAX':15}};
-      const nouveaux=tous.filter(p=>groupeProduit(p)===k && !p.marque && !p.marqueBlanche);
-      if(nouveaux.length) $('catList').innerHTML+='<h3 class="sc-nouveaux">Nos produits</h3><div class="ws-produits">'+nouveaux.map(p=>{
-        const id=(SUJET_TYPE[k]||{})[p.type];
-        return ficheCatalogue(p,config,id?groupeUrl+'/'+id:groupeUrl);
-      }).join('')+'</div>';
+      if(catalogueErreur) $('catList').innerHTML+='<p class="sc-notify-help">Catalogue du site temporairement indisponible. Les sujets Telegram restent accessibles.</p>';
       return;
     }
     fil([['Catégories','#univers'],[config.nom,lienMarque(k)],[selection.nom]]);
-    const produits=tous.filter(p=>groupeProduit(p)===k && p.marque && (motCle(p.marque)===selection.id || motCle(p.marque)===motCle(selection.nom)));
+    const produits=tous.filter(p=>groupeProduit(p)===k && marqueIdProduit(p)===selection.id);
     const sujets=selection.sujets;
-    const motoScenes={9:'moto-visiere.svg',11:'moto-led.svg',13:'moto-crashbar.svg'};
+    const motoScenes={'moto-arai':'moto-casque-reference.webp','moto-intercoms':'moto-intercom-reference.webp','moto-visieres':'moto-visiere.svg','moto-led':'moto-led.svg','moto-crashbars':'moto-crashbar.svg','moto-dosserets':'moto-dosseret.svg'};
     function sujetProduit(p) {
-      const sujet = sujets.length === 1 ? sujets[0] : sujets.find(s => p.type && motCle(s[0]).includes(motCle(p.type)));
-      return lienProduit(p, sujet ? groupeUrl+'/'+sujet[1] : groupeUrl);
+      return lienFiche(p);
     }
     const sujetsAvecProduit = new Set(produits.map(sujetProduit));
     const cards=sujets.filter(([,id]) => !sujetsAvecProduit.has(groupeUrl+'/'+id)).map(([nom,id])=>{
-      const scene=k==='moto'?(motoScenes[id]||selection.image||config.image):(selection.image||config.image);
       const url=groupeUrl+'/'+id;
+      const scene=k==='moto'?(motoScenes[destinationPourUrl(url)?.cle]||selection.image||config.image):(selection.image||config.image);
       return vignette(k,'/assets/sourcing/'+scene,false,selection.logo?'/assets/brands/'+selection.logo:'',
-        esc(nom),'','',url,{nom,marque:selection.nom,categorie:config.nom,telegram:url});
+        esc(nom),'<small>Sujet Telegram</small>','',url,{nom,marque:selection.id==='collections'?'':selection.nom,categorie:config.nom,telegram:url});
     }).join('');
     $('catList').innerHTML='<div class="sc-level-head"><h2>'+esc(selection.nom)+'</h2>'+suivre(sujets.length===1?groupeUrl+'/'+sujets[0][1]:groupeUrl,selection.nom)+'</div>'+
       (produits.length||cards?'<div class="ws-produits">'+produits.map(p=>ficheCatalogue(p,config,sujetProduit(p))).join('')+cards+'</div>':'')+
-      (!produits.length&&!cards?'<p class="cat-vide">Les produits de cette marque seront affichés dès leur publication.</p>':'')+
+      (catalogueErreur?'<p class="sc-notify-help">Catalogue du site temporairement indisponible. Consultez les sujets Telegram.</p>':'')+
       (!produits.length && !cards ? '<div class="sc-brand-quote"><div class="sc-quote-copy"><h3>Besoin d’un devis ?</h3><p>Un modèle précis, une quantité ou un projet en tête ?</p></div><a class="sc-whatsapp-cta" href="'+wa('Bonjour Wanisource, je cherche un produit '+selection.nom+' dans la catégorie '+config.nom+'.')+'" target="_blank" rel="noopener"><span>Demander mon devis</span><small>Sur WhatsApp</small></a></div>':'')+
       '<p class="sc-notify-help">Pour recevoir les actualités, activez les notifications du sujet ou du canal dans Telegram.</p>';
   }
@@ -2006,7 +2063,7 @@ button.ws-tile-art{cursor:pointer}
       <div class="cat-info"><small>${esc([...new Set([p.marque, p.type, p.reference].filter(Boolean))].join(' · '))}</small><h3 id="catModalNom">${esc(p.nom)}</h3>
       ${prixHtml(p)}
       <span class="cat-dispo${p.dispo === 'Sur commande' ? ' cmd' : ''}">${esc(p.dispo)}${p.vente ? ' · ' + esc(p.vente === 'Détail et gros' ? 'au détail et en gros' : p.vente === 'Gros' ? 'en gros' : 'au détail') : ''}</span>
-      ${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.sujetTelegram && lienProduit(p, '') ? '<a class="ws-telegram" href="'+esc(lienProduit(p,''))+'" target="_blank" rel="noopener">Voir le sujet sur Telegram ↗</a>' : ''}
+      ${p.description ? `<p>${esc(p.description)}</p>` : ''}<a class="ws-telegram" href="${esc(lienFiche(p))}" target="_blank" rel="noopener">${estSujet(lienFiche(p))?'Voir le sujet Telegram':'Voir le groupe Telegram'} ↗</a> ${suivre(lienFiche(p),p.nom)}
       <form class="cat-quote" id="catQuote"><h4>Recevoir un devis WhatsApp</h4><div class="cat-quote-modes" role="radiogroup" aria-label="Type de demande"><label><input type="radio" name="mode" value="gros" checked> Achat en gros</label><label><input type="radio" name="mode" value="details"> Demande détaillée</label></div><label class="cat-quote-label">Quantité souhaitée<input type="number" name="quantite" min="1" step="1" value="50" required></label><label class="cat-quote-label">Précisions (facultatif)<textarea name="details" placeholder="Couleur, modèle, personnalisation, budget, délai…"></textarea></label><button type="submit">Envoyer ma demande sur WhatsApp ↗</button></form></div></div>`;
     $('catQuote').addEventListener('submit', (e) => { e.preventDefault(); const f = e.currentTarget; if (!f.reportValidity()) return; const url = devis(p, f.elements.mode.value, f.elements.quantite.value, f.elements.details.value.trim()); const w = window.open(url, '_blank', 'noopener'); if (!w) window.location.href = url; });
     $('catModalBody').querySelectorAll('.cat-thumbs button').forEach((b) => b.addEventListener('click', () => { $('catBig').innerHTML = `<img alt="${esc(p.nom)}" src="${photo(p, +b.dataset.i)}">`; $('catModalBody').querySelectorAll('.cat-thumbs button').forEach((x) => x.setAttribute('aria-current', String(x === b))); }));
@@ -2020,7 +2077,12 @@ button.ws-tile-art{cursor:pointer}
 
   // Les secteurs s'affichent tout de suite ; les produits arrivent ensuite depuis le dashboard (sans réponse, les secteurs restent « bientôt »).
   afficher(false);
-  fetch(API + '/api/public/catalogue').then((r) => r.json()).then((d) => { tous = Array.isArray(d.produits) ? d.produits : []; appliquerCategories(d.categories); afficher(false); }).catch(() => {});
+  (window.wanisourceCatalogue || fetch(API + '/api/public/catalogue', {cache:'no-store'}).then(r=>r.json())).then(d => {
+    if (Array.isArray(d.destinationsTelegram)) appliquerDestinations(d.destinationsTelegram);
+    catalogueErreur = !Array.isArray(d.produits);
+    tous = Array.isArray(d.produits) ? d.produits.filter(p => !p.marqueBlanche && !String(p.id).startsWith('dem-')) : [];
+    appliquerCategories(d.categories); afficher(false);
+  }).catch(() => { catalogueErreur=true; afficher(false); });
 })();
 </script>
 <script>
