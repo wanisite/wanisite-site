@@ -1771,7 +1771,7 @@ button.ws-tile-art{cursor:pointer}
   const devis = (p, mode, quantite, details) => wa(['Bonjour Wanisource, je souhaite un devis Sourcing Chine.', 'Produit : ' + p.nom, p.marque ? 'Marque : ' + p.marque : '', p.reference ? 'Référence : ' + p.reference : '', 'Catégorie : ' + sect(p), 'Demande : ' + (mode === 'gros' ? 'Achat en gros' : 'Demande détaillée'), 'Quantité : ' + (quantite || 'à préciser'), details ? 'Détails : ' + details : '', 'Telegram : '+lienFiche(p)].filter(Boolean).join('\n'));
   let tous = [], type = '', vente = '';
   // Ordre et rangement choisis dans le dashboard (Catalogue → Secteurs, types et marques).
-  let ORDRE_TYPES = [], ORDRE_MARQUES = [], depuisDash = false;
+  let ORDRE_TYPES = [], ORDRE_MARQUES = [], depuisDash = false, secteursMasques = [];
   const rang = (liste, v) => { const i = liste.indexOf(v); return i < 0 ? 1e4 : i; };
   function appliquerCategories(c) {
     if (!c || !Array.isArray(c.secteurs) || !c.secteurs.length) return;
@@ -1785,11 +1785,14 @@ button.ws-tile-art{cursor:pointer}
     Object.keys(RAYONS).forEach((k) => { if (!ORDRE.includes(k)) delete RAYONS[k]; });
     ORDRE_TYPES = (c.types || []).map((t) => t.nom);
     ORDRE_MARQUES = (c.marques || []).map((m) => m.nom);
-    const caches = c.masques || [];
-    tous = tous.filter((p) => !caches.includes(p.secteur || 'Autre'));
+    const caches = secteursMasques = c.masques || [];
+    // Les anciens secteurs masqués ne doivent pas masquer une fiche explicitement publiée
+    // dans un sujet Telegram (ex. Lego est classé Jouets dans le dashboard).
+    // Ils restent ignorés par l'ancienne navigation par secteur.
+    tous = tous.filter(p => !caches.includes(p.secteur || 'Autre') || !!sujetDe(p));
   }
   const sect = (p) => p.secteur || 'Autre';
-  const secteursPresents = () => ORDRE.concat([...new Set(tous.map(sect))].filter((s) => !ORDRE.includes(s)));
+  const secteursPresents = () => ORDRE.concat([...new Set(tous.map(sect))].filter((s) => !ORDRE.includes(s) && !secteursMasques.includes(s)));
 
   // ---- navigation par l'adresse : #produits  |  #produits/Mode  |  #produits/Mode/Marque (_ = sans marque) ----
   const route = () => { const m = decodeURIComponent(location.hash.slice(1)).split('/'); return m[0] === 'produits' ? { s: m[1] || '', m: m[2] === undefined ? null : (m[2] === '_' ? '' : m[2]), groupe: m[1] === 'groupe' ? m[2] : null, marqueId: m[1] === 'groupe' ? m[3] || '' : '' } : null; };
