@@ -1601,14 +1601,124 @@ button.ws-tile-art{cursor:pointer}
 <main id="top">
 
 
-<section class="sc-quick sc-funnel" aria-label="Choisissez votre univers de sourcing">
-  <div class="wrap sc-funnel-list">
-      <a class="sc-funnel-card sc-funnel-custom sc-custom-sourcing sc-hero-recherche" href="#demande/sourcing" aria-label="On trouve votre article : lancer ma recherche"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/etape-usine-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-brand-wall sc-hero-loupe" aria-hidden="true"><svg class="sc-search-symbol" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="33" cy="33" r="21" stroke="currentColor" stroke-width="5"/><path d="m49 49 19 19" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M23 24a14 14 0 0 1 17-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".5"/></svg></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>On trouve votre article</strong><span class="sc-hero-phrase">Envoyez la référence, une photo ou le modèle : on le cherche pour vous.</span><span class="sc-hero-cta">Lancer ma recherche <i aria-hidden="true">→</i></span></span></span></a>
-      <div class="sc-duo-univers"><a class="sc-funnel-card sc-funnel-luxe" href="#produits/groupe/luxe" aria-label="Découvrir Luxe et Prestige"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/secteur-mode-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>Luxe &amp; Prestige</strong></span></span></a><a class="sc-funnel-card sc-funnel-beaute" href="#produits/groupe/beaute" aria-label="Découvrir BEAUTÉ"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/secteur-beaute-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>Beauté</strong></span></span></a></div>
-      <div class="sc-duo-univers"><a class="sc-funnel-card sc-funnel-acc" href="#produits/groupe/acc" aria-label="Découvrir ACCESSOIRES"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/secteur-tech-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>Accessoires</strong></span></span></a><a class="sc-funnel-card sc-funnel-moto" href="#produits/groupe/moto" aria-label="Découvrir MOTO"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/secteur-auto-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>Moto</strong></span></span></a></div>
-      <a class="sc-funnel-card sc-funnel-custom sc-custom-marque sc-marque-bas" href="#demande/marque" aria-label="Création de marque"><span class="sc-funnel-image" style="background-image:url('/assets/sourcing/secteur-mode-v2-fixe.webp')" aria-hidden="true"></span><span class="sc-brand-wall" aria-hidden="true"><svg class="sc-create-symbol" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M42 15H19a7 7 0 0 0-7 7v39a7 7 0 0 0 7 7h39a7 7 0 0 0 7-7V40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="m32 44-4 15 15-4 25-25-11-11-25 25Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m52 24 11 11M62 8v7M74 20h-7M70 11l-5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="sc-funnel-glass"><span class="sc-funnel-copy"><strong>Création de marque</strong><span class="sc-marque-phrase">Votre produit ou un produit à fort potentiel de notre catalogue, sous votre marque, site internet compris.</span><span class="sc-hero-cta">Créer ma marque <i aria-hidden="true">→</i></span></span></span></a>
-  </div>
+<section class="ent" id="univers" aria-labelledby="entTitre">
+<style>
+.ent{box-sizing:border-box;min-height:calc(100svh - 76px);display:flex;align-items:center;padding:clamp(18px,4vh,44px) 16px;background:var(--paper,#f4f7f9);color:#0c2030}
+.ent *{box-sizing:border-box}
+.ent-in{width:100%;max-width:1120px;margin:0 auto;display:grid;gap:clamp(14px,2.6vh,26px)}
+.ent-top{display:flex;align-items:center;gap:14px}
+.ent-bar{flex:1;height:5px;border-radius:9px;background:rgba(12,32,48,.1);overflow:hidden}
+.ent-bar i{display:block;height:100%;width:50%;background:#008a8a;border-radius:9px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.ent-n{font:700 12px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#527080;white-space:nowrap}
+.ent h1{margin:0;font:300 clamp(30px,5vw,54px)/1.04 'Outfit',sans-serif;letter-spacing:-.04em}
+.ent h1 b{font-weight:800;color:#008a8a}
+.ent-sous{margin:8px 0 0;font:400 clamp(14px,1.6vw,17px)/1.5 'DM Sans',sans-serif;color:rgba(12,32,48,.64)}
+.ent-etape{display:grid;gap:clamp(14px,2.4vh,22px);animation:entIn .4s cubic-bezier(.2,.7,.2,1) both}
+.ent-etape[hidden]{display:none}
+@keyframes entIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ent-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.ent-sect{position:relative;display:grid;grid-template-rows:auto 1fr;gap:10px;padding:14px;text-align:left;border:1.5px solid rgba(12,32,48,.1);border-radius:20px;background:#fff;color:inherit;font:inherit;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.ent-sect:hover,.ent-sect:focus-visible{transform:translateY(-3px);border-color:#008a8a;box-shadow:0 16px 30px -18px rgba(0,138,138,.55)}
+.ent-sect:focus-visible{outline:3px solid #008a8a;outline-offset:2px}
+.ent-img{display:grid;place-items:center;aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#e9f4f3,#dbe9ee);overflow:hidden}
+.ent-img img{width:62%;height:100%;object-fit:contain}
+.ent-img span{font:300 38px 'Outfit',sans-serif;color:#008a8a}
+.ent-sect b{display:block;font:700 18px/1.15 'Outfit',sans-serif;letter-spacing:-.02em}
+.ent-sect small{display:block;margin-top:4px;font:400 12.5px/1.4 'DM Sans',sans-serif;color:rgba(12,32,48,.6)}
+.ent-rappel{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ent-pastille{display:inline-flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;border-radius:99px;background:#d9f1ef;font:700 13px 'DM Sans',sans-serif;color:#005f5f}
+.ent-pastille button,.ent-retour{border:0;background:none;font:600 13px 'DM Sans',sans-serif;color:#008a8a;text-decoration:underline;cursor:pointer;padding:4px 6px}
+.ent-types{display:flex;flex-wrap:wrap;gap:10px}
+.ent-type{display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border:1.5px solid rgba(12,32,48,.12);border-radius:16px;background:#fff;font:600 15px 'DM Sans',sans-serif;color:#0c2030;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.ent-type:hover{border-color:#008a8a}
+.ent-type:active{transform:scale(.97)}
+.ent-type i{display:grid;place-items:center;width:20px;height:20px;border-radius:7px;border:1.5px solid rgba(12,32,48,.25);font-style:normal;font-size:13px;color:transparent}
+.ent-type[aria-pressed="true"]{border-color:#008a8a;background:#e6f5f3}
+.ent-type[aria-pressed="true"] i{background:#008a8a;border-color:#008a8a;color:#fff}
+.ent-libre{display:grid;gap:6px;font:600 13px 'DM Sans',sans-serif;color:#527080}
+.ent-libre textarea{width:100%;min-height:92px;padding:14px 16px;border:1.5px solid rgba(12,32,48,.12);border-radius:16px;background:#fff;font:400 16px/1.45 'DM Sans',sans-serif;color:#0c2030;resize:vertical}
+.ent-libre textarea:focus{outline:3px solid rgba(0,138,138,.35);border-color:#008a8a}
+.ent-stock{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:16px;background:#fff;border:1.5px dashed #008a8a;font:600 14px 'DM Sans',sans-serif;color:#005f5f;text-decoration:none}
+.ent-stock[hidden]{display:none}
+.ent-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ent-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:99px;background:#008a8a;color:#fff;font:700 16px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 14px 28px -12px rgba(0,138,138,.65);transition:transform .2s,background .2s}
+.ent-go:hover{background:#007575;transform:translateY(-2px)}
+.ent-pied{display:flex;gap:18px;flex-wrap:wrap;font:400 14px 'DM Sans',sans-serif;color:rgba(12,32,48,.62)}
+.ent-pied a{color:#008a8a;font-weight:700;text-decoration:none}
+@media(max-width:560px){.ent{align-items:flex-start}.ent-grille{grid-template-columns:1fr 1fr;gap:9px}.ent-sect{padding:10px;border-radius:16px}.ent-sect b{font-size:15px}.ent-sect small{display:none}.ent-go{width:100%}}
+</style>
+<div class="ent-in">
+ <div class="ent-top"><span class="ent-n" id="entN">Étape 1 sur 2</span><div class="ent-bar" role="progressbar" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1" id="entBar"><i></i></div></div>
+ <div class="ent-etape" id="entE1">
+  <div><h1 id="entTitre">Quel <b>secteur</b> voulez-vous importer&nbsp;?</h1><p class="ent-sous">Choisissez le domaine de vos produits. On vous montre ensuite ce qu’on peut sourcer.</p></div>
+  <div class="ent-grille" id="entSecteurs" aria-live="polite"></div>
+ </div>
+ <div class="ent-etape" id="entE2" hidden>
+  <div class="ent-rappel"><span class="ent-pastille"><span id="entChoix">Secteur</span><button type="button" id="entChange">Changer</button></span></div>
+  <div><h1>Quels <b>produits</b>&nbsp;?</h1><p class="ent-sous">Touchez ce qui vous intéresse. Vous pouvez en choisir plusieurs, ou décrire votre article.</p></div>
+  <div class="ent-types" id="entTypes" role="group" aria-label="Types de produits"></div>
+  <a class="ent-stock" id="entStock" href="#produits" hidden><span id="entStockTxt"></span><span aria-hidden="true">→</span></a>
+  <label class="ent-libre">Un modèle, une référence ou un lien&nbsp;? <em style="font-weight:400">(facultatif)</em><textarea id="entLibre" placeholder="Ex. : 200 pièces, tailles M à XL, la référence ou une photo à m’envoyer ensuite…"></textarea></label>
+  <div class="ent-actions"><button type="button" class="ent-go" id="entSuite">Continuer <span aria-hidden="true">→</span></button><button type="button" class="ent-retour" id="entRetour">← Retour</button></div>
+ </div>
+ <p class="ent-pied"><span>Une idée de produit à vous&nbsp;?</span><a href="#demande/marque">Créer ma marque →</a></p>
+</div>
 </section>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var SECT=[{nom:'Articles de luxe',description:'Sacs, montres, bijoux, vêtements, chaussures',illustration:'mode'},{nom:'Whoop',description:'Bracelets Whoop et accessoires',illustration:'tech'},{nom:'Beauté & cosmétiques',description:'Soins, maquillage, accessoires',illustration:'beaute'},{nom:'Parfums',description:'Parfums en gros et au détail',illustration:'beaute'},{nom:'Pros & restaurants',description:'Vaisselle, tabliers, équipement',illustration:'pros'},{nom:'Auto & moto',description:'Pièces, accessoires, équipement moto',illustration:'auto'},{nom:'Autre',description:'Un produit pas listé : envoyez une photo ou un lien',illustration:null}];
+ var VERS={'Articles de luxe':'Mode & textile','Whoop':'Électronique & accessoires','Beauté & cosmétiques':'Beauté & cosmétiques','Parfums':'Beauté & cosmétiques','Pros & restaurants':'Restauration & équipement professionnel','Auto & moto':'Moto & automobile','Maison':'Maison & décoration','Sport':'Sport & bien-être'};
+ var data={secteurs:SECT,types:[],produits:[]},secteur=null,choisis=[];
+ function liste(){
+  $('entSecteurs').innerHTML=data.secteurs.map(function(s,i){
+   var img=s.illustration?'<img src="/assets/sourcing/secteur-'+esc(s.illustration)+'-v2-fixe.webp" alt="" width="200" height="120" loading="lazy" decoding="async">':'<span aria-hidden="true">+</span>';
+   return '<button type="button" class="ent-sect" data-i="'+i+'"><span class="ent-img">'+img+'</span><span><b>'+esc(s.nom)+'</b><small>'+esc(s.description||'')+'</small></span></button>';
+  }).join('');
+ }
+ function etape(n){
+  $('entE1').hidden=n!==1;$('entE2').hidden=n!==2;
+  $('entN').textContent='Étape '+n+' sur 2';$('entBar').setAttribute('aria-valuenow',n);$('entBar').firstElementChild.style.width=(n*50)+'%';
+  var t=$('entE'+n);t.style.animation='none';void t.offsetWidth;t.style.animation='';
+  var h=t.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+  var top=$('univers').getBoundingClientRect().top+scrollY-70;if(scrollY>top)scrollTo({top:top,behavior:'smooth'});
+ }
+ function choisirSecteur(s){
+  secteur=s;choisis=[];
+  $('entChoix').textContent=s.nom;
+  var types=data.types.filter(function(t){return t.secteur===s.nom}).map(function(t){return t.nom});
+  $('entTypes').innerHTML=types.map(function(t){return '<button type="button" class="ent-type" aria-pressed="false" data-t="'+esc(t)+'"><i aria-hidden="true">✓</i>'+esc(t)+'</button>'}).join('');
+  $('entTypes').hidden=!types.length;
+  var n=data.produits.filter(function(p){return (p.secteur||'')===s.nom}).length;
+  $('entStock').hidden=!n;
+  if(n){$('entStock').href='#produits/'+encodeURIComponent(s.nom);$('entStockTxt').textContent='Voir les '+n+' produit'+(n>1?'s':'')+' déjà disponibles';}
+  $('entLibre').value='';
+  etape(2);
+ }
+ $('entSecteurs').addEventListener('click',function(e){var b=e.target.closest('.ent-sect');if(b)choisirSecteur(data.secteurs[+b.dataset.i]);});
+ $('entTypes').addEventListener('click',function(e){var b=e.target.closest('.ent-type');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);var t=b.dataset.t;choisis=choisis.filter(function(x){return x!==t});if(on)choisis.push(t);});
+ $('entChange').addEventListener('click',function(){etape(1)});
+ $('entRetour').addEventListener('click',function(){etape(1)});
+ $('entSuite').addEventListener('click',function(){
+  var texte=choisis.join(', ');var libre=$('entLibre').value.trim();
+  var produit=[texte,libre].filter(Boolean).join(' · ');
+  var vers=VERS[secteur.nom]||'Autre secteur';
+  location.hash='#demande/sourcing';
+  setTimeout(function(){
+   var f=document.getElementById('fsForm');if(!f)return;
+   if(f.elements.secteur)f.elements.secteur.value=vers;
+   if(f.elements.produit&&produit)f.elements.produit.value=(secteur.nom==='Autre'?'':secteur.nom+' : ')+produit;
+   var d=$('demande');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});
+  },80);
+ });
+ liste();
+ document.addEventListener('DOMContentLoaded',function(){(window.wanisourceCatalogue||Promise.reject()).then(function(d){
+  if(d&&d.categories&&d.categories.secteurs&&d.categories.secteurs.length){data.secteurs=d.categories.secteurs;data.types=d.categories.types||[];liste();}
+  data.produits=d.produits||[];
+ }).catch(function(){});});
+})();
+</script>
 <section id="produits">
   <div class="wrap">
     <nav class="cat-fil" id="catFil" aria-label="Fil d’Ariane du catalogue" hidden></nav>
