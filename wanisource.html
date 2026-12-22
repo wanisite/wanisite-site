@@ -1668,11 +1668,31 @@ button.ws-tile-art{cursor:pointer}
 (function(){
  var $=function(i){return document.getElementById(i)};
  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
- var SECT=[{nom:'Articles de luxe',description:'Sacs, montres, bijoux, vêtements, chaussures',illustration:'mode'},{nom:'Whoop',description:'Bracelets Whoop et accessoires',illustration:'tech'},{nom:'Beauté & cosmétiques',description:'Soins, maquillage, accessoires',illustration:'beaute'},{nom:'Parfums',description:'Parfums en gros et au détail',illustration:'beaute'},{nom:'Pros & restaurants',description:'Vaisselle, tabliers, équipement',illustration:'pros'},{nom:'Auto & moto',description:'Pièces, accessoires, équipement moto',illustration:'auto'},{nom:'Mobilier & équipement',description:'Canapés, tables, rangements, équipement et matériel',illustration:'maison'},{nom:'Autre',description:'Un produit pas listé : envoyez une photo ou un lien',illustration:null}];
- var VERS={'Articles de luxe':'Mode & textile','Whoop':'Électronique & accessoires','Beauté & cosmétiques':'Beauté & cosmétiques','Parfums':'Beauté & cosmétiques','Pros & restaurants':'Restauration & équipement professionnel','Auto & moto':'Moto & automobile','Maison':'Maison & décoration','Mobilier & équipement':'Maison & décoration','Sport':'Sport & bien-être'};
- var data={secteurs:SECT,types:[],produits:[]},secteur=null,choisis=[];
+ /* Quatre familles : les secteurs du dashboard restent tels quels, seule l'étape 1 les regroupe. */
+ var GROUPES=[
+  {nom:'Mode & luxe',description:'Vêtements, chaussures, sacs, montres, bijoux',illustration:'mode',secteurs:['Articles de luxe'],vers:'Mode & textile'},
+  {nom:'Beauté & parfums',description:'Soins, maquillage, cosmétiques, parfums',illustration:'beaute',secteurs:['Beauté & cosmétiques','Parfums'],vers:'Beauté & cosmétiques'},
+  {nom:'Maison, mobilier & équipement pro',description:'Mobilier, déco, vaisselle, équipement de cuisine et de bureau',illustration:'maison',secteurs:['Mobilier & équipement','Pros & restaurants','Maison'],vers:'Maison & décoration'},
+  {nom:'Tech, auto & moto',description:'Bracelets connectés, pièces et accessoires auto, équipement moto',illustration:'tech',secteurs:['Whoop','Auto & moto'],vers:'Moto & automobile'}
+ ];
+ var AUTRE={nom:'Autre',description:'Un produit pas listé : envoyez une photo ou un lien',illustration:null,secteurs:['Autre'],vers:'Autre secteur'};
+ var SECT_REPLI=['Articles de luxe','Whoop','Beauté & cosmétiques','Parfums','Pros & restaurants','Auto & moto','Mobilier & équipement','Autre'];
+ var data={secteurs:SECT_REPLI.map(function(n){return {nom:n}}),types:[],produits:[],cartes:[]},carte=null,choisis=[];
+ function construire(){
+  var noms=data.secteurs.map(function(s){return s.nom});
+  var pris={};
+  var cartes=GROUPES.filter(function(g){return g.secteurs.some(function(n){return noms.indexOf(n)>-1})});
+  GROUPES.forEach(function(g){g.secteurs.forEach(function(n){pris[n]=1})});
+  data.secteurs.forEach(function(s){
+   if(pris[s.nom]||s.nom==='Autre')return;
+   cartes.push({nom:s.nom,description:s.description||'',illustration:s.illustration||null,secteurs:[s.nom],vers:'Autre secteur'});
+  });
+  cartes.push(AUTRE);
+  data.cartes=cartes;
+ }
  function liste(){
-  $('entSecteurs').innerHTML=data.secteurs.map(function(s,i){
+  construire();
+  $('entSecteurs').innerHTML=data.cartes.map(function(s,i){
    var img=s.illustration?'<img src="/assets/sourcing/secteur-'+esc(s.illustration)+'-v2-fixe.webp" alt="" width="200" height="120" loading="lazy" decoding="async">':'<span aria-hidden="true">+</span>';
    return '<button type="button" class="ent-sect" data-i="'+i+'"><span class="ent-img">'+img+'</span><span><b>'+esc(s.nom)+'</b><small>'+esc(s.description||'')+'</small></span></button>';
   }).join('');
@@ -1684,31 +1704,31 @@ button.ws-tile-art{cursor:pointer}
   var h=t.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
   var top=$('univers').getBoundingClientRect().top+scrollY-70;if(scrollY>top)scrollTo({top:top,behavior:'smooth'});
  }
- function choisirSecteur(s){
-  secteur=s;choisis=[];
-  $('entChoix').textContent=s.nom;
-  var types=data.types.filter(function(t){return t.secteur===s.nom}).map(function(t){return t.nom});
+ function choisirCarte(c){
+  carte=c;choisis=[];
+  $('entChoix').textContent=c.nom;
+  var vus={};
+  var types=data.types.filter(function(t){return c.secteurs.indexOf(t.secteur)>-1}).map(function(t){return t.nom}).filter(function(n){if(vus[n])return false;vus[n]=1;return true});
   $('entTypes').innerHTML=types.map(function(t){return '<button type="button" class="ent-type" aria-pressed="false" data-t="'+esc(t)+'"><i aria-hidden="true">✓</i>'+esc(t)+'</button>'}).join('');
   $('entTypes').hidden=!types.length;
-  var n=data.produits.filter(function(p){return (p.secteur||'')===s.nom}).length;
-  $('entStock').hidden=!n;
-  if(n){$('entStock').href='#produits/'+encodeURIComponent(s.nom);$('entStockTxt').textContent='Voir les '+n+' produit'+(n>1?'s':'')+' déjà disponibles';}
+  var enStock=data.produits.filter(function(p){return c.secteurs.indexOf(p.secteur||'')>-1});
+  $('entStock').hidden=!enStock.length;
+  if(enStock.length){$('entStock').href='#produits/'+encodeURIComponent(enStock[0].secteur);$('entStockTxt').textContent='Voir les '+enStock.length+' produit'+(enStock.length>1?'s':'')+' déjà disponibles';}
   $('entLibre').value='';
   etape(2);
  }
- $('entSecteurs').addEventListener('click',function(e){var b=e.target.closest('.ent-sect');if(b)choisirSecteur(data.secteurs[+b.dataset.i]);});
+ $('entSecteurs').addEventListener('click',function(e){var b=e.target.closest('.ent-sect');if(b)choisirCarte(data.cartes[+b.dataset.i]);});
  $('entTypes').addEventListener('click',function(e){var b=e.target.closest('.ent-type');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);var t=b.dataset.t;choisis=choisis.filter(function(x){return x!==t});if(on)choisis.push(t);});
  $('entChange').addEventListener('click',function(){etape(1)});
  $('entRetour').addEventListener('click',function(){etape(1)});
  $('entSuite').addEventListener('click',function(){
   var texte=choisis.join(', ');var libre=$('entLibre').value.trim();
   var produit=[texte,libre].filter(Boolean).join(' · ');
-  var vers=VERS[secteur.nom]||'Autre secteur';
   location.hash='#demande/sourcing';
   setTimeout(function(){
    var f=document.getElementById('fsForm');if(!f)return;
-   if(f.elements.secteur)f.elements.secteur.value=vers;
-   if(f.elements.produit&&produit)f.elements.produit.value=(secteur.nom==='Autre'?'':secteur.nom+' : ')+produit;
+   if(f.elements.secteur)f.elements.secteur.value=carte.vers;
+   if(f.elements.produit&&produit)f.elements.produit.value=(carte.nom==='Autre'?'':carte.nom+' : ')+produit;
    var d=$('demande');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});
   },80);
  });
