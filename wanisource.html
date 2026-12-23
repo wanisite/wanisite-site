@@ -1634,8 +1634,18 @@ button.ws-tile-art{cursor:pointer}
 .ent-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ent-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:99px;background:#008a8a;color:#fff;font:700 16px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 14px 28px -12px rgba(0,138,138,.65);transition:transform .2s,background .2s}
 .ent-go:hover{background:#007575;transform:translateY(-2px)}
-.ent-pied{display:flex;gap:18px;flex-wrap:wrap;font:400 14px 'DM Sans',sans-serif;color:rgba(12,32,48,.62)}
-.ent-pied a{color:#008a8a;font-weight:700;text-decoration:none}
+.ent-marque{display:flex;align-items:center;gap:clamp(14px,2.4vw,26px);padding:clamp(18px,2.6vw,28px) clamp(18px,3vw,34px);border-radius:26px;background:linear-gradient(115deg,#0b2a3a,#0a4a52 70%,#0a6a68);color:#fff;text-decoration:none;box-shadow:0 22px 40px -24px rgba(6,60,70,.75);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.ent-marque:hover,.ent-marque:focus-visible{transform:translateY(-4px);box-shadow:0 30px 48px -24px rgba(6,60,70,.85)}
+.ent-marque:focus-visible{outline:3px solid #008a8a;outline-offset:3px}
+.ent-m-ico{display:grid;place-items:center;flex:none;width:clamp(56px,6vw,76px);height:clamp(56px,6vw,76px);border-radius:20px;background:rgba(255,255,255,.12);color:#7fe6dc}
+.ent-m-txt{display:grid;gap:5px;flex:1;min-width:0}
+.ent-m-txt b{font:800 clamp(21px,2.6vw,32px)/1.05 'Outfit',sans-serif;letter-spacing:-.03em}
+.ent-m-txt small{font:400 clamp(13px,1.3vw,15px)/1.45 'DM Sans',sans-serif;color:rgba(255,255,255,.78);max-width:62ch}
+.ent-m-cta{display:inline-flex;align-items:center;gap:10px;flex:none;min-height:52px;padding:0 26px;border-radius:99px;background:#fff;color:#0a4a52;font:700 15px 'DM Sans',sans-serif;white-space:nowrap;transition:background .2s,color .2s}
+.ent-m-cta i{font-style:normal;font-size:18px;transition:transform .2s}
+.ent-marque:hover .ent-m-cta{background:#7fe6dc}
+.ent-marque:hover .ent-m-cta i{transform:translateX(4px)}
+@media(max-width:700px){.ent-marque{flex-wrap:wrap;border-radius:22px}.ent-m-txt{flex-basis:calc(100% - 80px)}.ent-m-cta{width:100%;justify-content:center}}
 .ent-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .ent-sect{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border:1px solid rgba(12,32,48,.08);border-radius:26px;background:#fff;color:inherit;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(12,32,48,.04),0 14px 30px -22px rgba(12,32,48,.35);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}
 .ent-sect:hover,.ent-sect:focus-visible{transform:translateY(-5px);border-color:rgba(0,138,138,.5);box-shadow:0 2px 4px rgba(12,32,48,.05),0 26px 42px -22px rgba(0,110,120,.5)}
@@ -1670,7 +1680,11 @@ button.ws-tile-art{cursor:pointer}
   <label class="ent-libre">Un modèle, une référence ou un lien&nbsp;? <em style="font-weight:400">(facultatif)</em><textarea id="entLibre" placeholder="Ex. : 200 pièces, tailles M à XL, la référence ou une photo à m’envoyer ensuite…"></textarea></label>
   <div class="ent-actions"><button type="button" class="ent-go" id="entSuite">Continuer <span aria-hidden="true">→</span></button><button type="button" class="ent-retour" id="entRetour">← Retour</button></div>
  </div>
- <p class="ent-pied"><span>Une idée de produit à vous&nbsp;?</span><a href="#demande/marque">Créer ma marque →</a></p>
+ <a class="ent-marque" href="#demande/marque" aria-label="Créer ma marque">
+  <span class="ent-m-ico" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" width="44" height="44"><path d="M42 15H19a7 7 0 0 0-7 7v39a7 7 0 0 0 7 7h39a7 7 0 0 0 7-7V40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="m32 44-4 15 15-4 25-25-11-11-25 25Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m52 24 11 11M62 8v7M74 20h-7M70 11l-5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+  <span class="ent-m-txt"><b>Créez votre marque</b><small>Votre produit, ou un produit à fort potentiel de notre catalogue, sous votre marque. Site internet compris.</small></span>
+  <span class="ent-m-cta">Créer ma marque <i aria-hidden="true">→</i></span>
+ </a>
 </div>
 </section>
 <script>
