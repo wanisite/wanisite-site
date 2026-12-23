@@ -1634,6 +1634,13 @@ button.ws-tile-art{cursor:pointer}
 .ent-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ent-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:99px;background:#008a8a;color:#fff;font:700 16px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 14px 28px -12px rgba(0,138,138,.65);transition:transform .2s,background .2s}
 .ent-go:hover{background:#007575;transform:translateY(-2px)}
+.ent-racc{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap}
+.ent-racc[hidden]{display:none}
+.ent-racc-t{font:700 12px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#527080}
+.ent-racc-l{display:flex;flex-wrap:wrap;gap:8px}
+.ent-porte{padding:9px 16px;border:1.5px solid rgba(12,32,48,.12);border-radius:99px;background:#fff;font:600 14px 'DM Sans',sans-serif;color:#0c2030;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.ent-porte:hover,.ent-porte:focus-visible{border-color:#008a8a;background:#e6f5f3}
+.ent-porte:active{transform:scale(.97)}
 .ent-marque{display:flex;align-items:center;gap:clamp(14px,2.4vw,26px);padding:clamp(18px,2.6vw,28px) clamp(18px,3vw,34px);border-radius:26px;background:linear-gradient(115deg,#0b2a3a,#0a4a52 70%,#0a6a68);color:#fff;text-decoration:none;box-shadow:0 22px 40px -24px rgba(6,60,70,.75);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
 .ent-marque:hover,.ent-marque:focus-visible{transform:translateY(-4px);box-shadow:0 30px 48px -24px rgba(6,60,70,.85)}
 .ent-marque:focus-visible{outline:3px solid #008a8a;outline-offset:3px}
@@ -1671,6 +1678,7 @@ button.ws-tile-art{cursor:pointer}
  <div class="ent-etape" id="entE1">
   <div><h1 id="entTitre">Quel <b>secteur</b> voulez-vous importer&nbsp;?</h1><p class="ent-sous">Choisissez le domaine de vos produits. On vous montre ensuite ce qu’on peut sourcer.</p></div>
   <div class="ent-grille" id="entSecteurs" aria-live="polite"></div>
+  <div class="ent-racc" id="entRacc" hidden><span class="ent-racc-t">Accès direct</span><div class="ent-racc-l" id="entRaccL"></div></div>
  </div>
  <div class="ent-etape" id="entE2" hidden>
   <div class="ent-rappel"><span class="ent-pastille"><span id="entChoix">Secteur</span><button type="button" id="entChange">Changer</button></span></div>
@@ -1722,6 +1730,26 @@ button.ws-tile-art{cursor:pointer}
    var img=s.illustration?'<img src="/assets/sourcing/secteur-'+esc(s.illustration)+'-v2-fixe.webp" alt="" width="200" height="200" loading="lazy" decoding="async">':'';
    return '<button type="button" class="ent-sect" data-i="'+i+'" style="--t1:'+t[0]+';--t2:'+t[1]+'"><span class="ent-img">'+img+'</span><span class="ent-txt"><b>'+esc(s.nom)+'</b><small>'+esc(s.description||'')+'</small><span class="ent-fl" aria-hidden="true">→</span></span></button>';
   }).join('');
+  portes();
+ }
+ function portes(){
+  var vus={},cols=[],res=[],i,k;
+  data.cartes.forEach(function(c,ci){
+   if(c.nom==='Autre')return;
+   var l=[];
+   data.types.filter(function(t){return c.secteurs.indexOf(t.secteur)>-1}).forEach(function(t){
+    if(vus[t.nom])return;vus[t.nom]=1;l.push({t:t.nom,c:ci});
+   });
+   if(l.length)cols.push(l);
+  });
+  /* une porte par famille à tour de rôle : de la variété, pas dix types de mode */
+  for(i=0;res.length<10;i++){
+   var ajout=false;
+   for(k=0;k<cols.length&&res.length<10;k++){if(cols[k][i]){res.push(cols[k][i]);ajout=true;}}
+   if(!ajout)break;
+  }
+  $('entRacc').hidden=!res.length;
+  $('entRaccL').innerHTML=res.map(function(r){return '<button type="button" class="ent-porte" data-c="'+r.c+'" data-t="'+esc(r.t)+'">'+esc(r.t)+'</button>'}).join('');
  }
  function etape(n){
   $('entE1').hidden=n!==1;$('entE2').hidden=n!==2;
@@ -1743,6 +1771,12 @@ button.ws-tile-art{cursor:pointer}
   $('entLibre').value='';
   etape(2);
  }
+ $('entRaccL').addEventListener('click',function(e){
+  var b=e.target.closest('.ent-porte');if(!b)return;
+  choisirCarte(data.cartes[+b.dataset.c]);
+  var chip=[].slice.call(document.querySelectorAll('.ent-type')).filter(function(x){return x.dataset.t===b.dataset.t})[0];
+  if(chip)chip.click();
+ });
  $('entSecteurs').addEventListener('click',function(e){var b=e.target.closest('.ent-sect');if(b)choisirCarte(data.cartes[+b.dataset.i]);});
  $('entTypes').addEventListener('click',function(e){var b=e.target.closest('.ent-type');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);var t=b.dataset.t;choisis=choisis.filter(function(x){return x!==t});if(on)choisis.push(t);});
  $('entChange').addEventListener('click',function(){etape(1)});
